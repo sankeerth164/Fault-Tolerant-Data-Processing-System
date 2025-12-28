@@ -1,20 +1,19 @@
 import requests
-import json
 import time
 
 BASE_URL = "http://localhost:8000"
 
 def test_health():
-    print(f"Testing Health Check...")
+    print("Testing Health Check...")
     try:
         r = requests.get(f"{BASE_URL}/")
         assert r.status_code == 200
-        print("✅ Health check passed")
+        print("Health check passed")
     except Exception as e:
-        print(f"❌ Health check failed: {e}")
+        print(f"Health check failed: {e}")
 
 def test_ingestion():
-    print(f"\nTesting Ingestion...")
+    print("\nTesting Ingestion...")
     payload = {
         "source": "client_test",
         "payload": {
@@ -25,12 +24,12 @@ def test_ingestion():
     }
     r = requests.post(f"{BASE_URL}/api/events/ingest", json=payload)
     if r.status_code == 200:
-        print(f"✅ Ingestion passed: {r.json()}")
+        print(f"Ingestion passed: {r.json()}")
     else:
-        print(f"❌ Ingestion failed: {r.text}")
+        print(f"Ingestion failed: {r.text}")
 
 def test_deduplication():
-    print(f"\nTesting Deduplication...")
+    print("\nTesting Deduplication...")
     payload = {
         "source": "client_test_dedup",
         "payload": {
@@ -46,13 +45,13 @@ def test_deduplication():
     # Second send (should be duplicate)
     r2 = requests.post(f"{BASE_URL}/api/events/ingest", json=payload)
     res = r2.json()
-    if res.get("is_duplicate") == True:
-        print("✅ Deduplication passed")
+    if res.get("is_duplicate"):
+        print("Deduplication passed")
     else:
-        print(f"❌ Deduplication failed: {res}")
+        print(f" Deduplication failed: {res}")
 
 def test_aggregation():
-    print(f"\nTesting Aggregation...")
+    print("\nTesting Aggregation...")
     # Seed some data
     payloads = [
         {"source": "agg_test", "payload": {"metric": "sales", "amount": 100, "timestamp": "2024-02-01"}},
@@ -68,9 +67,9 @@ def test_aggregation():
     r = requests.post(f"{BASE_URL}/api/events/aggregate", json=req)
     data = r.json()
     if data.get("total_amount") == 300.0:
-        print(f"✅ Aggregation passed: Total {data.get('total_amount')}")
+        print(f"Aggregation passed: Total {data.get('total_amount')}")
     else:
-        print(f"❌ Aggregation failed: Expected 300.0, got {data.get('total_amount')}")
+        print(f"Aggregation failed: Expected 300.0, got {data.get('total_amount')}")
 
 if __name__ == "__main__":
     # Wait for server to start if running via script
@@ -81,4 +80,4 @@ if __name__ == "__main__":
         test_deduplication()
         test_aggregation()
     except requests.exceptions.ConnectionError:
-        print("❌ Could not connect to backend. Is it running?")
+        print("Could not connect to backend. Is it running?")
